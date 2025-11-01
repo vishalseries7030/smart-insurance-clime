@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft, User, FileText } from "lucide-react";
+import apiRequest from "../lib/apiRequest";
 
 function ClaimDetails() {
   const navigate = useNavigate();
@@ -65,11 +66,27 @@ function ClaimDetails() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleNext = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleNext = async () => {
     if (validateForm()) {
-      // Store form data in localStorage or context for now
-      localStorage.setItem('claimDetails', JSON.stringify(formData));
-      navigate('/claim/documents');
+      setIsSubmitting(true);
+      try {
+        // Send data to backend
+        const response = await apiRequest.post('/users', formData);
+        
+        // Store form data in localStorage for document upload step
+        localStorage.setItem('claimDetails', JSON.stringify(formData));
+        localStorage.setItem('userId', response.data.userId || response.data.id);
+        
+        navigate('/claim/documents');
+      } catch (error) {
+        console.error('Error submitting claim details:', error);
+        // You can add proper error handling here
+        alert('Error submitting claim details. Please try again.');
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -398,10 +415,20 @@ function ClaimDetails() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-2 transition-colors"
+                disabled={isSubmitting}
+                className="px-8 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold flex items-center gap-2 transition-colors"
               >
-                Next: Upload Documents
-                <ArrowRight className="w-5 h-5" />
+                {isSubmitting ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    Next: Upload Documents
+                    <ArrowRight className="w-5 h-5" />
+                  </>
+                )}
               </button>
             </div>
           </form>
