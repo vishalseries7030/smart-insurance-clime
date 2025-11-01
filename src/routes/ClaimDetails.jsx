@@ -68,27 +68,46 @@ function ClaimDetails() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleNext = async () => {
-    if (validateForm()) {
-      setIsSubmitting(true);
-      try {
-        // Send data to backend
-        const response = await apiRequest.post('/users', formData);
-        
-        // Store form data in localStorage for document upload step
-        localStorage.setItem('claimDetails', JSON.stringify(formData));
-        localStorage.setItem('userId', response.data.userId || response.data.id);
-        
-        navigate('/claim/documents');
-      } catch (error) {
-        console.error('Error submitting claim details:', error);
-        // You can add proper error handling here
-        alert('Error submitting claim details. Please try again.');
-      } finally {
-        setIsSubmitting(false);
-      }
+const handleNext = async () => {
+  if (validateForm()) {
+    setIsSubmitting(true);
+    try {
+      // Map frontend formData to backend DTO format
+      const payload = {
+        fname: formData.firstName,
+        lname: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        dob: formData.dateOfBirth,
+        policyNumber: formData.policyNumber,
+        claims: {
+          claimType: formData.claimType,
+          incidentDate: formData.incidentDate,
+          claimAmount: parseFloat(formData.claimAmount),
+          description: formData.description,
+          treatmentDate: formData.treatmentDate,
+          providerName: formData.providerName,
+          location: formData.location
+        }
+      };
+
+      // Send data to backend
+      const response = await apiRequest.post('/users', payload);
+
+      // Store form data in localStorage for document upload step
+      localStorage.setItem('claimDetails', JSON.stringify(payload));
+      localStorage.setItem('userId', response.data.userId || response.data.id);
+
+      navigate('/claim/documents');
+    } catch (error) {
+      console.error('Error submitting claim details:', error);
+      alert('Error submitting claim details. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
-  };
+  }
+};
+
 
   const handleBack = () => {
     navigate('/');
@@ -286,12 +305,12 @@ function ClaimDetails() {
                     required
                   >
                     <option value="">Select claim type</option>
-                    <option value="medical">Medical</option>
-                    <option value="dental">Dental</option>
-                    <option value="vision">Vision</option>
-                    <option value="prescription">Prescription</option>
-                    <option value="emergency">Emergency</option>
-                    <option value="other">Other</option>
+                    <option value="Medical">Medical</option>
+                    <option value="Dental">Dental</option>
+                    <option value="Vision">Vision</option>
+                    <option value="Prescription">Prescription</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Other">Other</option>
                   </select>
                   {errors.claimType && (
                     <p className="mt-1 text-sm text-red-600">{errors.claimType}</p>
