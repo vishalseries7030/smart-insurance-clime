@@ -97,9 +97,9 @@ function ClaimDocuments() {
 
   const requiredDocuments = [
     { name: "Medical Bills/Receipts", required: true, description: "Original receipts or bills from healthcare providers" },
-    { name: "Insurance Card", required: true, description: "Front and back of your insurance card" },
+    { name: "Prescription Records", required: true, description: "If applicable, prescription receipts or records" },
+    { name: "Insurance Card", required: false, description: "Front and back of your insurance card" },
     { name: "Medical Reports", required: false, description: "Doctor's reports, test results, or medical records" },
-    { name: "Prescription Records", required: false, description: "If applicable, prescription receipts or records" },
     { name: "Additional Documentation", required: false, description: "Any other relevant documents" }
   ];
 
