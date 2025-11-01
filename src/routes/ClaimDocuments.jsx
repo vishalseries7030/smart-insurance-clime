@@ -13,18 +13,11 @@ function ClaimDocuments() {
   };
 
   const handleSubmit = () => {
-    // Here you would typically submit all the data to your backend
-    const claimDetails = JSON.parse(localStorage.getItem('claimDetails') || '{}');
-    const submissionData = {
-      ...claimDetails,
-      documents: uploadedFiles
-    };
+    // Store uploaded documents for the processing page
+    localStorage.setItem('uploadedDocuments', JSON.stringify(uploadedFiles));
     
-    console.log('Submitting claim:', submissionData);
-    
-    // For now, just show success and redirect
-    alert('Claim submitted successfully! You will receive a confirmation email shortly.');
-    navigate('/');
+    // Navigate to AI processing page
+    navigate('/claim/processing');
   };
 
   const handleFileSelect = (files) => {
