@@ -85,29 +85,43 @@ function AdminDashboard() {
     fetchClaims();
   }, []);
 
-  const fetchClaims = async () => {
-    try {
-      const response = await apiRequest.get('/users/claims');
-      if (response.data && response.data.length > 0) {
-        setClaims(response.data);
-        calculateStats(response.data);
-        setUsingDummyData(false);
-      } else {
-        // Use dummy data if no data from backend
-        setClaims(dummyData);
-        calculateStats(dummyData);
-        setUsingDummyData(true);
-      }
-    } catch (error) {
-      console.error('Error fetching claims:', error);
-      // Use dummy data on error
+const fetchClaims = async () => {
+  try {
+    const response = await apiRequest.get('/claims');
+
+    // ✅ Transform backend data to match frontend expectation
+    const mappedData = (response.data || []).map((item, index) => ({
+      id: item.id || index + 1, // if no id provided
+      user_id: item.userId,
+      description: item.description,
+      claim_type: item.claimType,
+      claim_amount: item.claimAmount,
+      location: item.location,
+      status: item.status || "pending",
+      ai_suggestion: item.aiSuggestion || "Review" // optional field
+    }));
+
+    if (mappedData.length > 0) {
+      setClaims(mappedData);
+      calculateStats(mappedData);
+      setUsingDummyData(false);
+    } else {
+      // fallback to dummy data
       setClaims(dummyData);
       calculateStats(dummyData);
       setUsingDummyData(true);
-    } finally {
-      setLoading(false);
     }
-  };
+  } catch (error) {
+    console.error("Error fetching claims:", error);
+    // fallback to dummy data
+    setClaims(dummyData);
+    calculateStats(dummyData);
+    setUsingDummyData(true);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const calculateStats = (claimsData) => {
     const stats = {
