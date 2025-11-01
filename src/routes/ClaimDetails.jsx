@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowLeft, User, Phone, Mail, Calendar, DollarSign, FileText, MapPin } from "lucide-react";
+import { ArrowRight, ArrowLeft, User, FileText } from "lucide-react";
 
 function ClaimDetails() {
   const navigate = useNavigate();
@@ -31,12 +31,46 @@ function ClaimDetails() {
       ...prev,
       [name]: value
     }));
+    
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const [errors, setErrors] = useState({});
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    // Personal Information validation
+    if (!formData.firstName.trim()) newErrors.firstName = "First name is required";
+    if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
+    if (!formData.email.trim()) newErrors.email = "Email is required";
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Email is invalid";
+    if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
+    if (!formData.dateOfBirth) newErrors.dateOfBirth = "Date of birth is required";
+    if (!formData.policyNumber.trim()) newErrors.policyNumber = "Policy number is required";
+
+    // Claim Information validation
+    if (!formData.claimType) newErrors.claimType = "Claim type is required";
+    if (!formData.incidentDate) newErrors.incidentDate = "Incident date is required";
+    if (!formData.claimAmount || formData.claimAmount <= 0) newErrors.claimAmount = "Valid claim amount is required";
+    if (!formData.description.trim()) newErrors.description = "Description is required";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleNext = () => {
-    // Store form data in localStorage or context for now
-    localStorage.setItem('claimDetails', JSON.stringify(formData));
-    navigate('/claim/documents');
+    if (validateForm()) {
+      // Store form data in localStorage or context for now
+      localStorage.setItem('claimDetails', JSON.stringify(formData));
+      navigate('/claim/documents');
+    }
   };
 
   const handleBack = () => {
@@ -96,10 +130,15 @@ function ClaimDetails() {
                     name="firstName"
                     value={formData.firstName}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.firstName ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     placeholder="Enter your first name"
                     required
                   />
+                  {errors.firstName && (
+                    <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -111,10 +150,15 @@ function ClaimDetails() {
                     name="lastName"
                     value={formData.lastName}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.lastName ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     placeholder="Enter your last name"
                     required
                   />
+                  {errors.lastName && (
+                    <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -126,10 +170,15 @@ function ClaimDetails() {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.email ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     placeholder="Enter your email"
                     required
                   />
+                  {errors.email && (
+                    <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -141,10 +190,15 @@ function ClaimDetails() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.phone ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     placeholder="Enter your phone number"
                     required
                   />
+                  {errors.phone && (
+                    <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -156,9 +210,14 @@ function ClaimDetails() {
                     name="dateOfBirth"
                     value={formData.dateOfBirth}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.dateOfBirth ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     required
                   />
+                  {errors.dateOfBirth && (
+                    <p className="mt-1 text-sm text-red-600">{errors.dateOfBirth}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -170,10 +229,15 @@ function ClaimDetails() {
                     name="policyNumber"
                     value={formData.policyNumber}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.policyNumber ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     placeholder="Enter your policy number"
                     required
                   />
+                  {errors.policyNumber && (
+                    <p className="mt-1 text-sm text-red-600">{errors.policyNumber}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -199,7 +263,9 @@ function ClaimDetails() {
                     name="claimType"
                     value={formData.claimType}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.claimType ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     required
                   >
                     <option value="">Select claim type</option>
@@ -210,6 +276,9 @@ function ClaimDetails() {
                     <option value="emergency">Emergency</option>
                     <option value="other">Other</option>
                   </select>
+                  {errors.claimType && (
+                    <p className="mt-1 text-sm text-red-600">{errors.claimType}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -221,9 +290,14 @@ function ClaimDetails() {
                     name="incidentDate"
                     value={formData.incidentDate}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.incidentDate ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     required
                   />
+                  {errors.incidentDate && (
+                    <p className="mt-1 text-sm text-red-600">{errors.incidentDate}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -235,12 +309,17 @@ function ClaimDetails() {
                     name="claimAmount"
                     value={formData.claimAmount}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      errors.claimAmount ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                    }`}
                     placeholder="0.00"
                     step="0.01"
                     min="0"
                     required
                   />
+                  {errors.claimAmount && (
+                    <p className="mt-1 text-sm text-red-600">{errors.claimAmount}</p>
+                  )}
                 </div>
                 
                 <div>
@@ -294,10 +373,15 @@ function ClaimDetails() {
                   value={formData.description}
                   onChange={handleInputChange}
                   rows={4}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    errors.description ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                  }`}
                   placeholder="Please describe the incident, treatment, or reason for the claim..."
                   required
                 />
+                {errors.description && (
+                  <p className="mt-1 text-sm text-red-600">{errors.description}</p>
+                )}
               </div>
             </div>
 
