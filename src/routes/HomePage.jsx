@@ -1,7 +1,14 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight, Shield, Zap, Brain, Clock, CheckCircle, BarChart3, Users, FileText, Bell } from "lucide-react";
 
 function HomePage() {
+  const navigate = useNavigate();
+
+  const handleGetStarted = () => {
+    navigate('/claim/details');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Hero Section */}
@@ -17,7 +24,10 @@ function HomePage() {
               Reduce processing time, improve fraud detection, and enhance customer experience.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors">
+              <button 
+                onClick={handleGetStarted}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors"
+              >
                 Get Started
                 <ArrowRight className="w-5 h-5" />
               </button>
@@ -168,7 +178,10 @@ function HomePage() {
               </div>
               
               <div className="space-y-4">
-                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-semibold transition-colors">
+                <button 
+                  onClick={handleGetStarted}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-semibold transition-colors"
+                >
                   Start Free Trial
                 </button>
                 <button className="w-full border border-gray-300 hover:border-gray-400 text-gray-700 py-3 px-6 rounded-lg font-semibold transition-colors">

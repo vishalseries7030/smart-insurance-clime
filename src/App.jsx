@@ -3,6 +3,8 @@ import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import HomePage from "./routes/HomePage";
 import Login from "./routes/Login";
 import Register from "./routes/Register";
+import ClaimDetails from "./routes/ClaimDetails";
+import ClaimDocuments from "./routes/ClaimDocuments";
 import { Layout } from "./routes/Layout";
 
 function App() {
@@ -21,6 +23,8 @@ function App() {
       children: [
         { path: "/", element: <HomePage /> },
         { path: "/home", element: <HomePage /> }, // optional duplicate for convenience
+        { path: "/claim/details", element: <ClaimDetails /> },
+        { path: "/claim/documents", element: <ClaimDocuments /> },
       ],
     },
   ]);
