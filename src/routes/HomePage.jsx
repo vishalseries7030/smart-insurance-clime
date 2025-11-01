@@ -31,8 +31,11 @@ function HomePage() {
                 Get Started
                 <ArrowRight className="w-5 h-5" />
               </button>
-              <button className="border border-gray-300 hover:border-gray-400 text-gray-700 px-8 py-3 rounded-lg font-semibold transition-colors">
-                Watch Demo
+              <button 
+                onClick={() => navigate('/admin')}
+                className="border border-gray-300 hover:border-gray-400 text-gray-700 px-8 py-3 rounded-lg font-semibold transition-colors"
+              >
+                Admin Dashboard
               </button>
             </div>
           </div>

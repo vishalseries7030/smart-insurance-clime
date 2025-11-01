@@ -5,6 +5,7 @@ import Login from "./routes/Login";
 import Register from "./routes/Register";
 import ClaimDetails from "./routes/ClaimDetails";
 import ClaimDocuments from "./routes/ClaimDocuments";
+import AdminDashboard from "./routes/AdminDashboard";
 import { Layout } from "./routes/Layout";
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
         { path: "/home", element: <HomePage /> }, // optional duplicate for convenience
         { path: "/claim/details", element: <ClaimDetails /> },
         { path: "/claim/documents", element: <ClaimDocuments /> },
+        { path: "/admin", element: <AdminDashboard /> },
       ],
     },
   ]);
