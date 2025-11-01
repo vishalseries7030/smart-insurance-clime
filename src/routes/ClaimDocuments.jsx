@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Upload, File, X, CheckCircle, AlertCircle, FileText, Image, FileCheck } from "lucide-react";
+import apiRequest from "../lib/apiRequest";
 
 function ClaimDocuments() {
   const navigate = useNavigate();
@@ -32,18 +33,65 @@ function ClaimDocuments() {
 
     setUploadedFiles(prev => [...prev, ...newFiles]);
 
-    // Simulate upload process
+    // Upload files to backend and simulate progress
     newFiles.forEach(fileObj => {
-      setTimeout(() => {
-        setUploadedFiles(prev => 
-          prev.map(f => 
-            f.id === fileObj.id 
-              ? { ...f, status: 'completed' }
-              : f
-          )
-        );
-      }, 1000 + Math.random() * 2000);
+      uploadFileToBackend(fileObj);
     });
+  };
+
+  const uploadFileToBackend = async (fileObj) => {
+    try {
+      // Get userId from localStorage (if available)
+      const userId = localStorage.getItem('userId');
+      
+      // Create FormData for multipart upload
+      const formData = new FormData();
+      formData.append('file', fileObj.file);
+      formData.append('fileName', fileObj.name);
+      formData.append('fileType', fileObj.type);
+      formData.append('fileSize', fileObj.size.toString());
+      if (userId) {
+        formData.append('userId', userId);
+      }
+
+      // Upload to backend
+      const response = await apiRequest.post('/documents', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      // Update file status to completed with backend response
+      setUploadedFiles(prev => 
+        prev.map(f => 
+          f.id === fileObj.id 
+            ? { 
+                ...f, 
+                status: 'completed',
+                backendId: response.data.id || response.data.documentId,
+                uploadedToDb: true
+              }
+            : f
+        )
+      );
+
+    } catch (error) {
+      console.error('Error uploading file to backend:', error);
+      
+      // Still mark as completed for localStorage functionality, but flag the error
+      setUploadedFiles(prev => 
+        prev.map(f => 
+          f.id === fileObj.id 
+            ? { 
+                ...f, 
+                status: 'completed',
+                uploadedToDb: false,
+                uploadError: error.message
+              }
+            : f
+        )
+      );
+    }
   };
 
   const handleDrop = (e) => {
@@ -225,9 +273,20 @@ function ClaimDocuments() {
                         )}
                         
                         {file.status === 'completed' && (
-                          <div className="flex items-center gap-2 text-green-600">
-                            <CheckCircle className="w-4 h-4" />
-                            <span className="text-sm">Uploaded</span>
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2 text-green-600">
+                              <CheckCircle className="w-4 h-4" />
+                              <span className="text-sm">Uploaded</span>
+                            </div>
+                            {file.uploadedToDb === false && (
+                              <div className="flex items-center gap-1 text-yellow-600">
+                                <AlertCircle className="w-3 h-3" />
+                                <span className="text-xs">DB upload failed</span>
+                              </div>
+                            )}
+                            {file.uploadedToDb === true && (
+                              <span className="text-xs text-gray-500">Saved to database</span>
+                            )}
                           </div>
                         )}
                         
@@ -265,7 +324,12 @@ function ClaimDocuments() {
               
               <div className="flex items-center gap-4">
                 <div className="text-sm text-gray-600">
-                  {uploadedFiles.filter(f => f.status === 'completed').length} of {uploadedFiles.length} files uploaded
+                  <div>{uploadedFiles.filter(f => f.status === 'completed').length} of {uploadedFiles.length} files uploaded</div>
+                  {uploadedFiles.some(f => f.uploadedToDb === false) && (
+                    <div className="text-yellow-600 text-xs mt-1">
+                      Some files failed to save to database (will still work for AI analysis)
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"
