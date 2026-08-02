@@ -1,4 +1,6 @@
+# =========================
 # Logs
+# =========================
 logs
 *.log
 npm-debug.log*
@@ -7,39 +9,90 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Dependency directories
+# =========================
+# Dependencies
+# =========================
 node_modules/
 
-# Build output
+# =========================
+# Build Output
+# =========================
 dist/
 dist-ssr/
+build/
+coverage/
+
+# =========================
+# Environment Files (IMPORTANT)
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Local Configuration
+# =========================
 *.local
 
-# Environment files
+# =========================
+# Vite
+# =========================
+vite.config.timestamp-*
+vite.cache/
+.cache/
 
-# Editor directories and files
+# =========================
+# TypeScript
+# =========================
+*.tsbuildinfo
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# =========================
+# IDE / Editor
+# =========================
 .vscode/*
 !.vscode/extensions.json
 .idea/
-.DS_Store
 *.suo
+*.user
+*.userosscache
+*.sln.docstates
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.code-workspace
 
-# OS files
+# =========================
+# Operating System Files
+# =========================
+.DS_Store
 Thumbs.db
 ehthumbs.db
+Desktop.ini
 
-# Optional: lockfiles (if you want to ignore them)
+# =========================
+# Package Manager Lock Files
+# (Uncomment only if required)
+# =========================
 # package-lock.json
 # yarn.lock
 # pnpm-lock.yaml
-
-# TypeScript
-*.tsbuildinfo
-
-# Cache
-.cache/
-vite.cache/
